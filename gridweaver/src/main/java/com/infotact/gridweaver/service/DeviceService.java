@@ -21,6 +21,32 @@ public class DeviceService {
     public List<Device> getAllDevices() {
         return devices;
     }
+    public Device addDevice(Device device) {
+        devices.add(device);
+        return device;
+    }
+
+    public Device updateDevice(Long id, Device updatedDevice) {
+    for (Device device : devices) {
+        if (device.getId().equals(id)) {
+            device.setName(updatedDevice.getName());
+            device.setType(updatedDevice.getType());
+            device.setPowerOutput(updatedDevice.getPowerOutput());
+            device.setStatus(updatedDevice.getStatus());
+            return device;
+        }
+    }
+    return null;
+}
+    public boolean deleteDevice(Long id) {
+    for (Device device : devices) {
+        if (device.getId().equals(id)) {
+            devices.remove(device);
+            return true;
+        }
+    }
+    return false;
+}
 
     public Device getDeviceById(Long id) {
         for (Device device : devices) {
