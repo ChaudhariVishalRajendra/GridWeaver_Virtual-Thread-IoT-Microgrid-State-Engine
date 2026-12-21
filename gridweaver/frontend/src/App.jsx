@@ -10,6 +10,9 @@ function App() {
   const [readings, setReadings] = useState([])
   const [readingsLoading, setReadingsLoading] = useState(false)
   const [readingsError, setReadingsError] = useState('')
+  const [dashboard, setDashboard] = useState(null)
+  const [dashboardLoading, setDashboardLoading] = useState(false)
+  const [dashboardError, setDashboardError] = useState('')
 
   useEffect(() => {
     if (activePage === 'Devices') {
@@ -34,6 +37,7 @@ function App() {
     }
   }, [activePage])
 
+
   useEffect(() => {
   if (activePage === 'Energy Readings') {
     setReadingsLoading(true)
@@ -53,6 +57,29 @@ function App() {
       .catch(() => {
         setReadingsError('Unable to load energy readings. Please check the backend.')
         setReadingsLoading(false)
+      })
+  }
+}, [activePage])
+
+useEffect(() => {
+  if (activePage === 'Dashboard') {
+    setDashboardLoading(true)
+    setDashboardError('')
+
+    fetch('http://localhost:8080/api/v1/dashboard/summary')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch dashboard data')
+        }
+        return response.json()
+      })
+      .then(data => {
+        setDashboard(data)
+        setDashboardLoading(false)
+      })
+      .catch(() => {
+        setDashboardError('Unable to load dashboard data. Please check the backend.')
+        setDashboardLoading(false)
       })
   }
 }, [activePage])
@@ -115,16 +142,20 @@ function App() {
     <div className="stats-grid">
 
       <div className="stat-card">
-        <p>Energy Generation</p>
-        <h2>0.0 kW</h2>
-        <span>Power produced</span>
-      </div>
+  <p>Energy Generation</p>
+  <h2>
+    {dashboardLoading ? 'Loading...' : dashboardError ? '--' : dashboard ? `${dashboard.totalGeneration} kW` : '--'}
+  </h2>
+  <span>Power produced</span>
+</div>
 
-      <div className="stat-card">
-        <p>Energy Consumption</p>
-        <h2>0.0 kW</h2>
-        <span>Power consumed</span>
-      </div>
+<div className="stat-card">
+  <p>Energy Consumption</p>
+  <h2>
+    {dashboardLoading ? 'Loading...' : dashboardError ? '--' : dashboard ? `${dashboard.totalConsumption} kW` : '--'}
+  </h2>
+  <span>Power consumed</span>
+</div>
 
       <div className="stat-card">
         <p>Battery Level</p>
