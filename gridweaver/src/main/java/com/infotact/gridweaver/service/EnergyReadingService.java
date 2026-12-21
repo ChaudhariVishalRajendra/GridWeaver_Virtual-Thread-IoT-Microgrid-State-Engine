@@ -28,5 +28,19 @@ public class EnergyReadingService {
 
     public List<EnergyReading> getAllReadings() {
         return readings;
+    }  
+
+    public double getTotalGeneration() {
+        return readings.stream()
+                .filter(reading -> reading.getReadingType().equals("GENERATION"))
+                .mapToDouble(EnergyReading::getPower)
+                .sum();
+    }
+
+    public double getTotalConsumption() {
+        return readings.stream()
+                .filter(reading -> reading.getReadingType().equals("CONSUMPTION"))
+                .mapToDouble(EnergyReading::getPower)
+                .sum();
     }
 }
