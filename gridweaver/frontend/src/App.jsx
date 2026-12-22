@@ -13,6 +13,9 @@ function App() {
   const [dashboard, setDashboard] = useState(null)
   const [dashboardLoading, setDashboardLoading] = useState(false)
   const [dashboardError, setDashboardError] = useState('')
+  const [alerts, setAlerts] = useState([])
+  const [alertsLoading, setAlertsLoading] = useState(false)
+  const [alertsError, setAlertsError] = useState('')
 
   useEffect(() => {
     if (activePage === 'Devices') {
@@ -80,6 +83,31 @@ useEffect(() => {
       .catch(() => {
         setDashboardError('Unable to load dashboard data. Please check the backend.')
         setDashboardLoading(false)
+      })
+    }
+}, [activePage])
+
+// Alerts API
+useEffect(() => {
+  if (activePage === 'Alerts') {
+    setAlertsLoading(true)
+    setAlertsError('')
+
+    fetch('http://localhost:8080/api/v1/alerts')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch alerts')
+        }
+        return response.json()
+      })
+      .then(data => {
+        setAlerts(data)
+      })
+      .catch(error => {
+        setAlertsError(error.message)
+      })
+      .finally(() => {
+        setAlertsLoading(false)
       })
   }
 }, [activePage])
@@ -254,16 +282,62 @@ useEffect(() => {
   </section>
 )}
 
-{/* Alerts and Events Pages */}
-{['Alerts', 'Events'].includes(activePage) && (
+{/* Alerts Page */}
+{activePage === 'Alerts' && (
   <section className="dashboard-content">
+
     <div className="page-heading">
-      <h1>{activePage}</h1>
-      <p>Monitor your microgrid {activePage.toLowerCase()}.</p>
+      <h1>Alerts</h1>
+      <p>Monitor your microgrid alerts.</p>
     </div>
 
     <div className="content-card">
-      <h3>{activePage}</h3>
+      {alertsLoading ? (
+        <p>Loading alerts...</p>
+      ) : alertsError ? (
+        <p>{alertsError}</p>
+      ) : alerts.length === 0 ? (
+        <p>No alerts available.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Alert ID</th>
+              <th>Title</th>
+              <th>Message</th>
+              <th>Severity</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {alerts.map(alert => (
+              <tr key={alert.id}>
+                <td>{alert.id}</td>
+                <td>{alert.title}</td>
+                <td>{alert.message}</td>
+                <td>{alert.severity}</td>
+                <td>{alert.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+
+  </section>
+)}
+
+{/* Events Page */}
+{activePage === 'Events' && (
+  <section className="dashboard-content">
+    <div className="page-heading">
+      <h1>Events</h1>
+      <p>Monitor your microgrid events.</p>
+    </div>
+
+    <div className="content-card">
+      <h3>Events</h3>
       <p>This section is under development.</p>
     </div>
   </section>
