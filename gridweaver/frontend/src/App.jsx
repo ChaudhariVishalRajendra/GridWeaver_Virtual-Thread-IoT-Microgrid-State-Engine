@@ -16,6 +16,9 @@ function App() {
   const [alerts, setAlerts] = useState([])
   const [alertsLoading, setAlertsLoading] = useState(false)
   const [alertsError, setAlertsError] = useState('')
+  const [events, setEvents] = useState([])
+  const [eventsLoading, setEventsLoading] = useState(false)
+  const [eventsError, setEventsError] = useState('')
 
   useEffect(() => {
     if (activePage === 'Devices') {
@@ -108,6 +111,31 @@ useEffect(() => {
       })
       .finally(() => {
         setAlertsLoading(false)
+      })
+  }
+}, [activePage])
+
+// Events API
+useEffect(() => {
+  if (activePage === 'Events') {
+    setEventsLoading(true)
+    setEventsError('')
+
+    fetch('http://localhost:8080/api/v1/events')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch events')
+        }
+        return response.json()
+      })
+      .then(data => {
+        setEvents(data)
+      })
+      .catch(error => {
+        setEventsError(error.message)
+      })
+      .finally(() => {
+        setEventsLoading(false)
       })
   }
 }, [activePage])
@@ -331,14 +359,46 @@ useEffect(() => {
 {/* Events Page */}
 {activePage === 'Events' && (
   <section className="dashboard-content">
+
     <div className="page-heading">
       <h1>Events</h1>
-      <p>Monitor your microgrid events.</p>
+      <p>Monitor your microgrid event history.</p>
     </div>
 
     <div className="content-card">
-      <h3>Events</h3>
-      <p>This section is under development.</p>
+
+      {eventsLoading ? (
+        <p>Loading events...</p>
+      ) : eventsError ? (
+        <p>{eventsError}</p>
+      ) : events.length === 0 ? (
+        <p>No events available.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Event ID</th>
+              <th>Event Type</th>
+              <th>Description</th>
+              <th>Device Name</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {events.map(event => (
+              <tr key={event.id}>
+                <td>{event.id}</td>
+                <td>{event.eventType}</td>
+                <td>{event.description}</td>
+                <td>{event.deviceName}</td>
+                <td>{event.timestamp}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
     </div>
   </section>
 )}
