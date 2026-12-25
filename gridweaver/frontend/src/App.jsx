@@ -19,6 +19,7 @@ function App() {
   const [events, setEvents] = useState([])
   const [eventsLoading, setEventsLoading] = useState(false)
   const [eventsError, setEventsError] = useState('')
+  const [microgridStatus, setMicrogridStatus] = useState(null)
 
   useEffect(() => {
     if (activePage === 'Devices') {
