@@ -19,6 +19,7 @@ function App() {
   const [events, setEvents] = useState([])
   const [eventsLoading, setEventsLoading] = useState(false)
   const [eventsError, setEventsError] = useState('')
+  const [microgridStatus, setMicrogridStatus] = useState(null)
 
   useEffect(() => {
     if (activePage === 'Devices') {
@@ -140,6 +141,15 @@ useEffect(() => {
   }
 }, [activePage])
 
+useEffect(() => {
+  if (activePage === 'Dashboard') {
+    fetch('http://localhost:8080/api/v1/microgrid/status')
+      .then(response => response.json())
+      .then(data => setMicrogridStatus(data))
+      .catch(error => console.error('Error fetching microgrid status:', error))
+  }
+}, [activePage])
+
   return (
     <div className="dashboard">
 
@@ -182,9 +192,21 @@ useEffect(() => {
           </div>
 
           <div className="system-status">
-            <span className="status-dot"></span>
-            System Online
-          </div>
+  <span
+    className="status-dot"
+    style={{
+      backgroundColor:
+        microgridStatus?.systemStatus === 'NORMAL'
+          ? 'green'
+          : microgridStatus?.systemStatus === 'WARNING'
+          ? 'orange'
+          : microgridStatus?.systemStatus === 'CRITICAL'
+          ? 'red'
+          : 'gray'
+    }}
+  ></span>
+  {microgridStatus ? microgridStatus.systemStatus : 'Checking Status...'}
+</div>
         </header>
 {/* Dashboard Page */}
 {activePage === 'Dashboard' && (
@@ -213,17 +235,42 @@ useEffect(() => {
   <span>Power consumed</span>
 </div>
 
-      <div className="stat-card">
-        <p>Battery Level</p>
-        <h2>0%</h2>
-        <span>Battery capacity</span>
-      </div>
+ <div className="stat-card">
+  <p>Online Devices</p>
+  <h2>
+    {microgridStatus ? microgridStatus.onlineDevices : '--'}
+  </h2>
+  <span>Devices currently online</span>
+</div>
 
-      <div className="stat-card">
-        <p>Grid Status</p>
-        <h2 className="online-text">Normal</h2>
-        <span>Grid connection</span>
-      </div>
+<div className="stat-card">
+  <p>Offline Devices</p>
+  <h2 style={{ color: 'red' }}>
+    {microgridStatus ? microgridStatus.offlineDevices : '--'}
+  </h2>
+  <span>Devices currently offline</span>
+</div>
+
+<div className="stat-card">
+  <p>Microgrid Status</p>
+  <h2 style={{
+    color:
+      microgridStatus?.systemStatus === 'NORMAL'
+        ? 'green'
+        : microgridStatus?.systemStatus === 'WARNING'
+        ? 'orange'
+        : microgridStatus?.systemStatus === 'CRITICAL'
+        ? 'red'
+        : 'gray'
+  }}>
+    {microgridStatus ? microgridStatus.systemStatus : 'Loading...'}
+  </h2>
+  <span>
+    {microgridStatus
+      ? `${microgridStatus.offlineDevices} devices offline`
+      : 'Checking system status'}
+  </span>
+</div>
 
     </div>
 
