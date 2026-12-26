@@ -31,7 +31,15 @@ public class MicrogridStatusService {
         double totalGeneration = energyReadingService.getTotalGeneration();
         double totalConsumption = energyReadingService.getTotalConsumption();
 
-        String systemStatus = offlineDevices > 0 ? "WARNING" : "NORMAL";
+      String systemStatus;
+
+if (onlineDevices == 0 && offlineDevices > 0) {
+    systemStatus = "CRITICAL";
+} else if (offlineDevices > 0) {
+    systemStatus = "WARNING";
+} else {
+    systemStatus = "NORMAL";
+}
 
         return new MicrogridStatus(
                 systemStatus,
