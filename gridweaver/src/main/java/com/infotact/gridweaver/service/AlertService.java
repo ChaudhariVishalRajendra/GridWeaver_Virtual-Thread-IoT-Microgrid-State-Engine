@@ -1,3 +1,4 @@
+
 package com.infotact.gridweaver.service;
 
 import com.infotact.gridweaver.model.Alert;
@@ -40,5 +41,18 @@ public class AlertService {
 
     public List<Alert> getAllAlerts() {
         return alerts;
+    }
+
+    public Alert resolveAlert(Long id) {
+
+        for (Alert alert : alerts) {
+
+            if (alert.getId().equals(id)) {
+                alert.setStatus("RESOLVED");
+                return alert;
+            }
+        }
+
+        return null;
     }
 }
