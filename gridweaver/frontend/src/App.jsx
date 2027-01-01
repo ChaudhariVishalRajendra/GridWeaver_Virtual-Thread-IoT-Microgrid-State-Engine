@@ -150,6 +150,32 @@ useEffect(() => {
   }
 }, [activePage])
 
+const resolveAlert = async (id) => {
+  try {
+    const response = await fetch(
+      `http://localhost:8080/api/v1/alerts/${id}/resolve`,
+      {
+        method: 'PUT'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Failed to resolve alert')
+    }
+
+    const updatedAlert = await response.json()
+
+    setAlerts(previousAlerts =>
+      previousAlerts.map(alert =>
+        alert.id === updatedAlert.id ? updatedAlert : alert
+      )
+    )
+
+  } catch (error) {
+    setAlertsError('Unable to resolve alert. Please check the backend.')
+  }
+}
+
   return (
     <div className="dashboard">
 
@@ -376,26 +402,36 @@ useEffect(() => {
       ) : (
         <table>
           <thead>
-            <tr>
-              <th>Alert ID</th>
-              <th>Title</th>
-              <th>Message</th>
-              <th>Severity</th>
-              <th>Status</th>
-            </tr>
-          </thead>
+  <tr>
+    <th>Alert ID</th>
+    <th>Title</th>
+    <th>Message</th>
+    <th>Severity</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>
+</thead>
 
           <tbody>
-            {alerts.map(alert => (
-              <tr key={alert.id}>
-                <td>{alert.id}</td>
-                <td>{alert.title}</td>
-                <td>{alert.message}</td>
-                <td>{alert.severity}</td>
-                <td>{alert.status}</td>
-              </tr>
-            ))}
-          </tbody>
+  {alerts.map(alert => (
+    <tr key={alert.id}>
+      <td>{alert.id}</td>
+      <td>{alert.title}</td>
+      <td>{alert.message}</td>
+      <td>{alert.severity}</td>
+      <td>{alert.status}</td>
+      <td>
+        {alert.status === 'ACTIVE' ? (
+          <button onClick={() => resolveAlert(alert.id)}>
+            Resolve
+          </button>
+        ) : (
+          'Completed'
+        )}
+      </td>
+    </tr>
+  ))}
+</tbody>
         </table>
       )}
     </div>
